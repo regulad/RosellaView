@@ -73,7 +73,7 @@ All three avoid hype words, and none says "Works with Apple AirPlay". "AirPlay r
 **Which devices work?**
 > Tested on a Fire TV Stick 4K Select (OS 2.0) with an iPhone 17 Pro (iOS 27.0.1), an iPad mini 4 (iPadOS 15.8.8) and a 12-inch MacBook (macOS 11.7.11). Other Vega devices should work, but I haven't tested them; reports welcome on GitHub issues.
 
-**Did you use AI to write this?** (likely: the repo has CLAUDE.md and `.claude/docs/`)
+**Did you use AI to write this?** (likely: the repo has AGENTS.md and `.claude/docs/`)
 > [Answer in your own words, briefly and honestly. HN reacts better to a straight answer than to finding out on its own. The measurements in DECISIONS.md, all taken on the device, are good evidence that the engineering is real.]
 
 ## 5. Timing

@@ -12,7 +12,7 @@ A RosellaSoftware app, published by Parker Wahle <regulad@regulad.xyz>: a screen
   - **The native module:** a pure Node-API addon, built against `third_party/node-api-headers` (MIT). It links only the SDK's `turbomoduleAPI::napiStub` (the OS's `libkeplerscript.so`) and registers via `autoLinkKeplerTurboModulesV1()` → `napi_module_register()`. JS reaches it via `globalThis.__turboModuleProxy`.
 - **Every third-party dependency is a git submodule under `third_party/`, built from source and statically linked.** If a vendored library needs a code change, fork it to `regulad/<name>` on its own branch (e.g. `rosella`), point `.gitmodules`'s `url`/`branch` at the fork, and keep the diff small and clean. Never leave uncommitted changes inside a submodule.
 - **UxPlay is used for `lib/` only.** `renderers/` and `uxplay.cpp` (GStreamer, X11, the CLI) are not built. Our receiver implements `raop_callbacks_t` itself.
-- **Licence: AGPL-3.0-or-later** (`LICENSE.md`, the FSF Markdown text). Don't add dependencies whose licence is incompatible with the GPL, e.g. libfdk-aac or a GPL/non-free FFmpeg configuration.
+- **Licence: AGPL-3.0-or-later.** Don't add dependencies whose licence is incompatible with the GPL, e.g. libfdk-aac or a GPL/non-free FFmpeg configuration.
 - **Never mention "Vega" in Appstore listing text, and never put "AirPlay" or Apple's glyph in the app's name or icon.** Description wording is in `.claude/docs/PLAN.md` §1.3.
 
 ## Where documents go
@@ -53,7 +53,18 @@ distrobox enter vega -- bash -lc 'vega device launch-app --appName <component-id
 distrobox enter vega -- bash -lc 'vega exec vda -s 10.42.24.48:5555 shell "loggingctl log -f"'
 ```
 
+**Stick unreachable?** The laptop's AP is `bridge-ap.service`, started by hand, never at boot. Check `systemctl is-active bridge-ap`, then follow "If the stick is unreachable" in the [Vega notes gist's `wifi-bridge-ap.md`](https://gist.github.com/regulad/d06a96cfe3de8dcf0b13f5df629b9e0b#file-wifi-bridge-ap-md). Any sudo, firewall change or restart needs the owner's OK. Don't retry a NetworkManager hotspot on this adapter.
+
 Reinstall native modules into the app from an `npm pack` tarball. A `file:` symlink bundles fine but fails at runtime with `Cannot find module`. After repacking a module at the same version, run `npm uninstall` and then `npm install file:<tgz>`, because npm otherwise keeps the cached copy.
+
+**UI and layout changes:** boot the Vega Virtual Device (`vega virtual-device start`, the x86_64 vpkg), take screenshots and fix the layout before asking the owner to check on the TV. Playback, media and hardware stay on the stick. RN widths on Vega are in dp, so prefer percentages to fixed pixels (2026-11-07). On the VVD, use a development build (production is armv7 only). To test under a locale, build with a throwaway `setlocale(LC_ALL, "fr_FR.UTF-8")` hook in the native module (the VVD has fr_FR and de_AT). The app's `log()` lines reach Sentry's logs, under the build's release. How to drive the VVD (screenshots, keys) is in the gist's VEGA.md.
+
+**The Fedora WSL machine** has no distrobox. Its Vega SDK (2.0.13986, installed 2026-11-17 the way CI does, with HOME isolated) is in `/home/regulad.linux/vega-probe/box-home/vega`. Build with that HOME and the SDK's env, then restore the lockfile the build rewrites:
+
+```
+HOME=/home/regulad.linux/vega-probe/box-home bash -c '. /home/regulad.linux/vega-probe/box-home/vega/env && cd /home/regulad.linux/repositories/RosellaView && SENTRY_UPLOAD=0 scripts/build.sh <environment>'
+git checkout app/package-lock.json
+```
 
 ## Building and Sentry
 
