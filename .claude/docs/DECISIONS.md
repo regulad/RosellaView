@@ -44,7 +44,6 @@ id = "com.amazon.devconf.privilege.accessibility"
 ```
 
   (Source: developer.amazon.com/docs/vega/2.0/media-player-setup.html. The build adds `needs.module /com.amazon.kepler.w3cmedia_2@IW3cmedia_3` itself.)
-- **To revisit:** check whether the buffer shrinks at lower frame rates or resolutions. Ask Amazon about a low-latency MSE/MSSE mode; this matters more for RosellaRemote.
 
 ## D2. Test network: 802.11n on the lab AP (2026-11-06)
 
@@ -138,7 +137,7 @@ The laptop's `create_ap` AP now runs with `IEEE80211N=1`, started via `bridge-ap
   - RSS climbed to 310 MB without levelling off, with swap at 393 MB and 26–35 MB of RAM free
   - our CPU share crept from 11% to 15%
   - the owner saw regular micro-stutter. The sender's frame rate held at 24 fps, so the stutter was on the playback side: likely memory pressure, plus the player's big burst evictions.
-- **Decision: keep the trim, unconditionally** (the A/B switch is gone). It matches Amazon's advice (VEGA.md). Investigate A's memory growth over an overnight run.
+- **Decision: keep the trim, unconditionally** (the A/B switch is gone). It matches Amazon's advice (VEGA.md).
 
 ## D7. Ask the sender for keyframes: forceKeyFrame on the event channel (2026-11-07)
 
@@ -212,8 +211,7 @@ The laptop's `create_ap` AP now runs with `IEEE80211N=1`, started via `bridge-ap
 **Ways out, none cheap:**
 - **Remapping the pixels** (full → limited) needs a decode and re-encode of every frame. That's beyond this CPU at 1080p.
 - **iOS** has no AirPlay setting to send limited range.
-- **A native video surface** with our own rendering, or a player that honours the flag, could fix it. That's next to investigate.
-- **Ask Amazon** whether there's a supported way to signal full range to the MSE player.
+- **A native video surface** with our own rendering, or a player that honours the flag, could fix it. D12 took this way.
 
 ## D10. APMF interface glue is a System Library; build native components with the SDK (2026-11-07)
 
@@ -227,7 +225,6 @@ The laptop's `create_ap` AP now runs with `IEEE80211N=1`, started via `bridge-ap
 
 **Implications:**
 - The glue source isn't distributed (System Libraries are excluded from Corresponding Source), which also fits the SDK's confidentiality terms.
-- A one-line note for the lawyer review, next to playfair.
 - The existing Node-API module stays as it is.
 
 ## D11. Native video surface: a media-surface component with our own GLES (2026-11-07; proof of concept)
@@ -309,3 +306,29 @@ The laptop's `create_ap` AP now runs with `IEEE80211N=1`, started via `bridge-ap
 - **Audio timestamps are play-out times, not capture times:** AirPlay stamps audio with when it should be heard and sends it ahead. At 150 ms target, buffers arrive 200–400 ms before they're due (avg ~340 ms; 2026-11-08, music video), so audio waits ~350 ms in our queue and nothing is dropped or padded in steady play. The 30 s audio report logs this "arrival lead". One earlier session showed ~40% of audio dropped late and padded with silence in every window, unexplained (possibly clock sync not yet settled); the lead figures will show it if it recurs.
 
 **Compatibility Mode** keeps the MSE path for both, with D8's sync.
+
+## D14. Monetisation: free, with one purchase that removes the watermark (2026-11-06; moved from PLAN.md 2026-11-23)
+
+**Decision:**
+- The app is free to download. One **Entitlement** in-app item (`UNLOCK_SKU` in `app/src/Purchases.ts`; price in `assets/iap/in-app-items.csv`) removes the watermark for good.
+- Amazon IAP only: no other payment routes or donation links in the app (Amazon's monetisation policy).
+- The entitlement is checked on launch and on return to the foreground (Amazon's purchase updates), so a reinstall or a second device restores it.
+- The watermark is original art. It moves DVD-screensaver style, but never uses the DVD Video logo, a registered trademark of DVD Format/Logo Licensing Corp.
+
+**Why:** Vega doesn't support paid apps (Amazon staff, 2026-11-02, https://community.amazondeveloper.com/t/paid-app-support-on-vega/29890).
+
+## D15. Name and package ID: RosellaView, `xyz.regulad.rosellaview` (2026-11-06; moved from PLAN.md 2026-11-23)
+
+**Decision:** The app is RosellaView, under the RosellaSoftware brand. Its package ID is `xyz.regulad.rosellaview`: the reverse DNS of regulad.xyz, without "amazon". It's permanent now that it's published.
+
+**Why** (`research/08`):
+- The knockout search found no conflicts for RosellaView.
+- "Rosella" alone is usable but hard to register in class 9: Rosella Brands Pty Ltd has a pending US application, ROSEY THE ROSELLA (SN 79453290).
+- "RosellaAir" was dropped for its Apple association.
+
+## D16. Licence: AGPL-3.0-or-later; playfair ships in the binary (2026-11-06; moved from PLAN.md 2026-11-23)
+
+**Decision:**
+- The repository is AGPL-3.0-or-later (`LICENSE.md`, the FSF text). UxPlay's GPL-3.0 code may be combined under the AGPLv3 by GPLv3 §13. Its LGPL-2.1+ parts and OpenSSL 3 (Apache-2.0) are compatible.
+- FFmpeg is configured without `--enable-gpl` and `--enable-nonfree`. That rules out libfdk-aac, whose licence is incompatible with the GPL; FFmpeg's native AAC decoder handles AAC-ELD.
+- `lib/playfair` ships in the binary openly, as AirRelay and the paid receivers do. The FairPlay tables aren't downloaded at runtime: `research/07` found that would add risk under copyright, §1201 and Amazon's IAP terms without removing anything.

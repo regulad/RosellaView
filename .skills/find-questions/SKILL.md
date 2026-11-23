@@ -25,7 +25,7 @@ RosellaView is the AirPlay receiver for Vega OS (https://www.amazon.com/dp/B0HQV
 | Amazon product Q&A and reviews for Vega devices | **Blocked** (503, bot page, sign-in) | List the ASINs and tell the owner what to search on each page while signed in: *iphone, ipad, mac, airplay, mirror, airscreen*. Check the ASINs in a browser first; third-party sites disagree about them. |
 | Slickdeals deal threads for Vega sticks | Reachable | Comments say "Vega, no sideloading, buy something else". Same audience; their rules differ from Amazon's. |
 | Apple Community (discussions.apple.com) | Reachable | "Mirror iPhone to Fire TV Stick 4K Select" threads |
-| Guides that rank for "AirPlay to Firestick" | Reachable | Not answer targets, but note authors whose advice is wrong for Vega (TODO.md §2, email). |
+| Guides that rank for "AirPlay to Firestick" | Reachable | Not answer targets, but note authors whose advice is wrong for Vega (#8). |
 
 Bing and DuckDuckGo may show "are you human" checks. Use the search tool and note anything it couldn't reach.
 

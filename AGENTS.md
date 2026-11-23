@@ -1,6 +1,6 @@
 # AGENTS.md: RosellaView
 
-A RosellaSoftware app, published by Parker Wahle <regulad@regulad.xyz>: a screen-mirroring receiver (iPhone, iPad, Mac → TV) for Fire TV devices on Vega OS, built on UxPlay's protocol library. The roadmap and the reasoning behind each decision are in [`.claude/docs/PLAN.md`](.claude/docs/PLAN.md).
+A RosellaSoftware app, published by Parker Wahle <regulad@regulad.xyz>: a screen-mirroring receiver (iPhone, iPad, Mac → TV) for Fire TV devices on Vega OS, built on UxPlay's protocol library. Its goals are in [`.claude/docs/PLAN.md`](.claude/docs/PLAN.md), its decisions in [`.claude/docs/DECISIONS.md`](.claude/docs/DECISIONS.md), and open work in [GitHub issues](https://github.com/regulad/RosellaView/issues).
 
 ## Conventions (don't re-litigate without asking)
 
@@ -11,13 +11,17 @@ A RosellaSoftware app, published by Parker Wahle <regulad@regulad.xyz>: a screen
   - **Not System Libraries:** bundled vendor *libraries* with their own functionality (the static `libturbomoduleAPI.a`, Play-Services-style client libraries). Don't add those.
   - **The native module:** a pure Node-API addon, built against `third_party/node-api-headers` (MIT). It links only the SDK's `turbomoduleAPI::napiStub` (the OS's `libkeplerscript.so`) and registers via `autoLinkKeplerTurboModulesV1()` → `napi_module_register()`. JS reaches it via `globalThis.__turboModuleProxy`.
 - **Every third-party dependency is a git submodule under `third_party/`, built from source and statically linked.** If a vendored library needs a code change, fork it to `regulad/<name>` on its own branch (e.g. `rosella`), point `.gitmodules`'s `url`/`branch` at the fork, and keep the diff small and clean. Never leave uncommitted changes inside a submodule.
+  - `libRosellaView.so` may need only `libkeplerscript.so`, `libc.so.6`, `libm.so.6`, `libpthread`/`libdl` if used, and `ld-linux-armhf.so.3`. That keeps it inside Strict ABI Check, with no second `.so` to version (a CI check: #14).
 - **UxPlay is used for `lib/` only.** `renderers/` and `uxplay.cpp` (GStreamer, X11, the CLI) are not built. Our receiver implements `raop_callbacks_t` itself.
+  - The fork's `rosella` branch is upstream `master`, because no release has `lib/mdnsd` yet, plus our commits (D5, D7).
+  - mDNS is UxPlay's `lib/mdnsd` (LGPL-2.1+). Avahi and `dns_sd` aren't available to Vega apps; the system avahi-daemon holds port 5353 with `SO_REUSEADDR`, and the app binds it too.
 - **Licence: AGPL-3.0-or-later.** Don't add dependencies whose licence is incompatible with the GPL, e.g. libfdk-aac or a GPL/non-free FFmpeg configuration.
-- **Never mention "Vega" in Appstore listing text, and never put "AirPlay" or Apple's glyph in the app's name or icon.** Description wording is in `.claude/docs/PLAN.md` §1.3.
+- **Never mention "Vega" in Appstore listing text, and never put "AirPlay" or Apple's glyph in the app's name or icon.** Description wording is in `docs/ASSETS.md`.
 
 ## Where documents go
 
-- **`.claude/docs/`:** working notes for agents and the owner: `PLAN.md` (roadmap), `DECISIONS.md` (D1…), `AIRPLAY.md` (sender behaviour), `SUBMISSION.md` (checklist). Vega platform facts go in `~/repositories/ProjectRosella/VEGA.md`.
+- **`.claude/docs/`:** working notes for agents and the owner: `PLAN.md` (goals), `DECISIONS.md` (D1…), `AIRPLAY.md` (sender behaviour). Vega platform facts go in `~/repositories/ProjectRosella/VEGA.md`.
+- **`~/vega-probe/`** (private, not part of this repo): the research behind the decisions (`REPORT.md`, `research/01`–`08`) and the probe logs. `research/06` describes Amazon headers marked confidential: never copy from it into the repo.
 - **`.claude/scratch/`:** throwaway files (gitignored).
 - **`docs/`:** what people read or publish: `COMPATIBILITY.md` (support and listing), `PRIVACY.md` (the hosted policy's source; the `gh-pages` copy must match), `ASSETS.md` (the Appstore listing's files and their formats) and `brand/` (logo and mark sources).
 - **`assets/`:** the Appstore listing itself (icon, background, screenshots, listing text), as described in `docs/ASSETS.md`. The app's bundled images are in `app/`.
@@ -85,3 +89,34 @@ Its uploads need `sentry-cli login`; the token needs `project:write`, `org:read`
   - sessions, for release health
 - **Native** (`native/src/sentry.c`) uses sentry-native with the inproc backend. Crashes go into `/data/rosellaview/sentry` and are sent on the next launch, through JS (`Receiver.onSentryEnvelope`); there's no native HTTP. On armv7, an `on_crash` hook rebuilds the stack from pc, lr and a stack scan, because sentry-native's unwinder gets nothing usable there.
 - **No development hooks ship.** The crash and error test hooks were removed before submission (in git history before the About screen commit, should they be needed again). The native surface's status lines arrive as `native_status` receiver events, so they're in Sentry's logs.
+
+## Releasing
+
+A release is identified by its build number alone, the only number the Appstore uses: the manifest's `version`, a plain integer.
+
+1. `scripts/bump.sh` (next build) or `scripts/bump.sh <build>` sets the manifest's `version`, `app/package.json`'s `<build>.0.0` (the Appstore may read it: build 3 showed as 0.2.0) and the ad-hoc release in `app/src/buildInfo.ts`.
+2. Commit and push, so the shipped commit is public. Tag only on the owner's go-ahead: the tag is the release. Tags are signed, so give a message: `git tag -m 'Build <build>' <build> && git push origin <build>`.
+3. `.github/workflows/release.yml` checks the tag against `version`, builds with the pinned SDK, sends source maps and debug files to Sentry as `rosellaview@<build>` (secret `SENTRY_AUTH_TOKEN`, an organization token), and attaches the `.vpkg` files to the GitHub Release.
+4. The owner uploads `rosellaview_armv7.vpkg` in the Developer Console by hand (#13). It's the Fire TV Stick build; Amazon's build docs name `armv7-release/*_armv7.vpkg`.
+
+Production builds need `app/assets/raw/AppstoreAuthenticationKey.pem`, the app's public key (console: Upload Your App File > Additional information > View public key). Without it the purchase screen never opens (code 4), which failed build 3's review. Don't install a release on the stick unless asked. Builds 1 and 2 predate build-number releases: `rosellaview@0.1.0+95fd4e1b7866` (tag `v0.1.0`) and `rosellaview@0.1.1` (tag `v0.1.1`).
+
+## Privacy questionnaire (suggested answers)
+
+- **Does the app collect user data?** Yes.
+- **Data types:**
+  - **Crash logs and diagnostics:** yes. Errors, crash reports, performance and playback statistics.
+  - **Device or other IDs:** no. Device names, AirPlay IDs and MAC/IP addresses are kept off Sentry (Telemetry.ts, receiver.c), and the Sentry project doesn't store IP addresses.
+  - **Device information:** the sender's model and OS version; the TV's model and software version. Not linked to a person.
+  - **Purchase history:** no. Amazon handles purchases.
+  - **Audio, video, photos, screen content:** no. Mirrored content isn't recorded or transmitted off the local network.
+  - **Location, contacts, health, financial, browsing:** no.
+- **Purpose:** app functionality and analytics (diagnostics) only. No advertising, no sale, no sharing beyond the processor.
+- **Third party:** Sentry (Functional Software, Inc.), as processor.
+- **Encrypted in transit:** yes (HTTPS).
+- **Deletion:** nothing is linked to a person, so there's nothing to request deletion of; questions by email.
+- **Children:** not directed at children.
+
+## Reviewer notes
+
+Write them for every submission: Amazon rejected another Vega mirroring app with "Displays could not connect to the device". Spell out the steps: same Wi-Fi network; on the iPhone, Control Center → Screen Mirroring → the name shown on the TV. Say that no account is needed, and that the watermark is the paid feature.

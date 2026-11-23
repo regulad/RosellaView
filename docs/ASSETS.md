@@ -2,7 +2,7 @@
 
 Everything the Amazon Developer Console's **Appstore Details** step asks for, and where it lives in this repo. The files go in `assets/` at the repository root. That's the store listing, not the app: the app's own bundled images are in `app/assets/` and `app/src/assets/`.
 
-The listing rules come from `.claude/docs/PLAN.md` §1.3 and apply to every field below:
+These listing rules apply to every field below:
 
 - **"AirPlay" appears once,** in the description, followed by "RosellaView is not affiliated with or endorsed by Apple Inc. AirPlay is a trademark of Apple Inc." Never "Works with Apple AirPlay". Never Apple's AirPlay glyph in any image, and never "AirPlay" in the title or icon.
 - **Never "Vega"** in any field (Amazon's rule).
@@ -63,7 +63,7 @@ Limits are in characters (an emoji counts as one). Files are UTF-8 with no trail
 | `listing/short-description.txt` | 1,200 | Shown first; starts with "Receive AirPlay screen mirroring from iPhone, iPad and Mac." This is the one place "AirPlay" appears, with the non-affiliation and trademark lines right after it. |
 | `listing/long-description.txt` | 4,000 | How to use it (same Wi-Fi network; Control Center → Screen Mirroring), what works and what may not (from `docs/COMPATIBILITY.md`), the watermark and its one-time purchase, privacy in one sentence with the policy URL, and the UxPlay/source line. No second "AirPlay": say "screen mirroring". |
 | `listing/features.txt` | 10 lines | One feature per line, short (the console shows them as bullets). No "AirPlay". |
-| `listing/keywords.txt` | Space-delimited | Search terms describing the function, plus the devices it works with (`iphone ipad mac`, referential like the title; since 2026-11-12). No "Apple", no competitors' names. "AirPlay" only if a search for it doesn't already find RosellaView through the description (`.claude/docs/TODO.md`). |
+| `listing/keywords.txt` | Space-delimited | Search terms describing the function, plus the devices it works with (`iphone ipad mac`, referential like the title; since 2026-11-12). No "Apple", no competitors' names. "AirPlay" only if a search for it doesn't already find RosellaView through the description (#4). |
 
 ## In-app items (`iap/in-app-items.csv`)
 
@@ -79,5 +79,5 @@ The Developer Console imports in-app items from CSV: **In-App Items → Import M
 ## Not in this folder
 
 - **Privacy policy URL:** https://regulad.github.io/RosellaView/ (source `docs/PRIVACY.md`).
-- **Privacy questionnaire and reviewer notes:** `.claude/docs/SUBMISSION.md`.
+- **Privacy questionnaire and reviewer notes:** their sections in `AGENTS.md`.
 - **The package:** `rosellaview_armv7.vpkg` from the tag's GitHub Release.

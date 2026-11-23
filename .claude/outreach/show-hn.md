@@ -44,8 +44,7 @@ All three avoid hype words, and none says "Works with Apple AirPlay". "AirPlay r
 ## 4. Likely questions and suggested answers
 
 **Isn't AGPL software in Amazon's Appstore a GPL problem? (the VLC/App Store argument)**
-> The whole app is AGPL-3.0-or-later and the full source is public, including the UxPlay fork (github.com/regulad/UxPlay, branch `rosella`). Each release is built by CI from a tag, and the .vpkg is attached to the GitHub Release. The About screen shows the licence, third-party notices and the source URL. The native module is a plain Node-API addon with no Amazon code in it. The SDK's generated glue for calling OS libraries (APMF) is treated as a System Library under GPLv3 §1, like OS SDK headers; the reasoning is in DECISIONS.md D10. [Check whether you set a custom EULA that defers to the AGPL and turned Appstore DRM off, as PLAN.md §2.1 planned, and mention it if so. Only claim what you actually did.]
-
+> The whole app is AGPL-3.0-or-later and the full source is public, including the UxPlay fork (github.com/regulad/UxPlay, branch `rosella`). Each release is built by CI from a tag, and the .vpkg is attached to the GitHub Release. The About screen shows the licence, third-party notices and the source URL. The native module is a plain Node-API addon with no Amazon code in it. The SDK's generated glue for calling OS libraries (APMF) is treated as a System Library under GPLv3 §1, like OS SDK headers; the reasoning is in DECISIONS.md D10.
 **So I can build it without the watermark?**
 > Yes, the licence allows that. You'd need the Vega SDK and a device in developer mode. The purchase is for people who just want it to work from the Appstore. [Honest and HN-friendly: don't be defensive here.]
 
@@ -53,7 +52,7 @@ All three avoid hype words, and none says "Works with Apple AirPlay". "AirPlay r
 > Developer mode exists, and that's how I develop. But it needs the SDK, so it isn't a route for ordinary owners, and Android APKs don't run on Vega at all, which is why the existing receivers aren't available.
 
 **What about playfair / FairPlay? Is this legal?**
-> Like UxPlay, RPiPlay and the other open receivers, it includes UxPlay's `playfair` code (GPLv3), which handles the FairPlay key exchange that AirPlay mirroring uses. It doesn't touch DRM-protected content: iOS doesn't send protected video when mirroring. [Your legal review of playfair is still open (TODO.md). Don't claim it has been cleared. "Same approach as every other open AirPlay receiver" is accurate. Consider not going further than that in public.]
+> Like UxPlay, RPiPlay and the other open receivers, it includes UxPlay's `playfair` code (GPLv3), which handles the FairPlay key exchange that AirPlay mirroring uses. It doesn't touch DRM-protected content: iOS doesn't send protected video when mirroring. ["Same approach as every other open AirPlay receiver" is accurate. Don't go further than that in public.]
 
 **Why not Chromecast / Google Cast / Miracast?**
 > iPhones and Macs only mirror the whole screen over AirPlay. Google Cast from iOS works only per app, and Fire TV doesn't support it. This app exists for Apple devices; Android phones aren't supported. [Don't make claims about Vega's built-in Miracast support unless you've checked it on the stick.]
@@ -82,4 +81,4 @@ All three avoid hype words, and none says "Works with Apple AirPlay". "AirPlay r
 - **Be available** for the first 2–3 hours to answer comments; Show HN expects it.
 - **Don't ask anyone to upvote or comment.** HN's rules forbid it, and its voting-ring detection penalises it.
 - If it doesn't get traction, you can repost once after a few days; HN allows that. Or send a short note to hn@ycombinator.com, which sometimes puts good Show HNs into the second-chance pool.
-- Post it after the store listing's title and keywords update (TODO.md §1) has gone live, so visitors from HN see the final listing.
+- Post it after the store listing's title and keywords update (66771e9) has gone live, so visitors from HN see the final listing.

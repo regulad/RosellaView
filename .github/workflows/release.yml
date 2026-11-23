@@ -1,7 +1,7 @@
 # On a build-number tag (4): the checks, then a production build with the
 # pinned Vega SDK. The .vpkg files go to a GitHub Release, and the source maps
 # and native debug files to Sentry. Uploading to the Appstore stays manual:
-# its submission API doesn't take Vega packages yet.
+# its submission API doesn't take Vega packages yet (#13).
 #
 # Run it by hand (workflow_dispatch) for a dry run: it builds and keeps the
 # packages as a workflow artifact, with no release and no Sentry upload.
